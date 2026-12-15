@@ -334,7 +334,16 @@ releases:
             image_digest: sha256:cdf4e9ac8eb3381d6d787ab69cd69dcc5b83855df383a6b6b7d82fcae5c3d7fd
             tested_at: "2026-12-01"
             result: pass
-            role: current-latest-patch-of-0.58-minor
+            role: latest-patch-of-0.58-minor-as-of-2026-12-01
+            currency_note: >-
+              This role was written as a present-tense claim and stopped being true on
+              2026-12-15: the release list (read 22:53 +08:00, three pages of /releases
+              plus a direct read of each tag) shows v0.58.44 (2026-12-04T06:38:34Z),
+              v0.58.45 (2026-12-08T20:21:08Z) and v0.58.46 (2026-12-15T03:18:59Z) after
+              it. The row is NOT re-pulled: 0.58 sits outside the window proposed for
+              0.1.1, and the rule below says such rows keep their tested_at - what
+              changes here is only the label, so the file no longer claims something the
+              release list contradicts.
         coverage_refresh: >-
           That sweep ran on 2026-10-06, and the coverage line above is a claim
           about the present, so it is re-measured rather than carried forward.
