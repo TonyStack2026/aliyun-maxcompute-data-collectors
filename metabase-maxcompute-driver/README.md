@@ -22,7 +22,7 @@ in [CONTRIBUTING.md](CONTRIBUTING.md#compatibility-claims).
 
 | Driver | Target Metabase range | Evidence for this artifact | ODPS JDBC | Status |
 | --- | --- | --- | --- | --- |
-| 0.1.1 | `>=0.63.0, <0.64.0` | 0.63.22 plugin load, database creation and native `SELECT 1` (0.63.19 the same, 2026-10-06); 0.63.18 reads `ARRAY` columns as real arrays; plugin load on the latest patch of every minor 0.51-0.63 and on 0.64.0-beta | 3.10.14, bundled | Verification pending: full sync and MBQL acceptance are not recorded; MBQL additionally fails on projects without the schema model, see [Known limitations](#known-limitations) |
+| 0.1.1 | `>=0.63.0, <0.64.0` | 0.63.22 plugin load, database creation and native `SELECT 1` (0.63.19 the same, 2026-10-06); 0.63.18 reads `ARRAY` columns as real arrays; plugin load on the latest patch of every minor 0.51-0.63 and on 0.64.0-beta | 3.10.14, bundled | 0.63.22: full sync and MBQL recorded as passing for both project shapes (2026-12-16). From 0.64 MBQL fails for both shapes, see [Known limitations](#known-limitations) |
 | 0.1.0 | `>=0.51.14, <0.64.0` (historical) | 0.51.14, 0.56.25.1, 0.60.15 load smoke; 0.63.1.12 full E2E | 3.10.11, bundled | Superseded by 0.1.1 |
 | 0.0.5 | `>=0.50.0, <0.51.0` | 0.50.21 | External JDBC | Legacy |
 
@@ -80,7 +80,7 @@ DRIVER_JAR=/path/to/maxcompute-metabase-driver-0.1.1.jar \
 
 ## Known limitations
 
-### MBQL fails on projects without the schema model from Metabase 0.64 onward (0.1.1)
+### MBQL fails from Metabase 0.64 onward; projects without the schema model fail on every question (0.1.1)
 
 A project that does not use the schema model addresses objects as
 `project.table`. Syncing such a project stores the project name in the table's
@@ -114,16 +114,42 @@ ODPS-0130071:[2,55] Semantic analysis exception - column
 Plugin registration, database creation, full schema sync and native SQL are
 unaffected on either shape - a native question is passed through unchanged.
 
-Scope: a project **without** the schema model, on Metabase **0.64 or newer** -
-the first build measured to fail is `0.64.0-beta`, and `0.63.22` is the last one
-measured to work, so the boundary is the 0.64 line itself, not a later patch.
-A project without the schema model on 0.63.x works today; a project that does
-use the schema model is not doubled - the driver writes
-`` `<project>.<schema>.<table>` `` as one component there, which is the shape
-those projects resolve (checked 2026-11-08 and 2026-11-10 with `EXPLAIN`, which
-compiles a statement without executing it). An end-to-end MBQL acceptance run on
-a three-tier project has still not been recorded in the matrix above and stays
-open.
+Scope: Metabase **0.64 or newer**. The first build measured to fail is
+`0.64.0-beta` and `0.63.22` is the last one measured to work, so the boundary is
+the 0.64 line itself, not a later patch.
+
+A project that does use the schema model is not doubled - the driver writes
+`` `<project>.<schema>.<table>` `` as one component there. Until 2026-11-15 the
+claim that this shape resolves on such a project rested on `EXPLAIN`, which
+compiles a statement without executing it. Real reads were taken on 2026-12-16,
+one question per synced table, same released JAR, against two bounded
+schema-enabled projects reachable from the test identity:
+
+| Metabase | schema-enabled project | result |
+| --- | --- | --- |
+| 0.63.22 | 5 synced tables | **5 of 5 succeed**; repository E2E gate reports `full_schema_sync: pass`, `mbql_query: pass` |
+| 0.64.4 | 5 synced tables | **0 of 5** |
+| 0.64.4 | 7 synced tables, a second project | **0 of 7** |
+| 0.65.2 | 5 synced tables | **0 of 5** |
+
+So from 0.64 onward MBQL fails on **both** project shapes, for related but not
+identical reasons: Metabase qualifies selected columns as separately quoted
+parts while the driver still writes the table reference as one glued component,
+and the two sides no longer agree. On a schema-enabled project the server message
+names the column, not a doubled project:
+
+```text
+ODPS-0130071:[2,42] Semantic analysis exception - column
+  `<schema>`.`<table>`.`<column>` cannot be resolved
+```
+
+The de-duplication described below therefore fixes the two-tier case only. A
+schema-enabled connection keeps the behaviour it has today, unchanged: on such a
+project the same measurement found three-part separately quoted references
+refused at parse time (`ODPS-0130161 ... full qualified name ... is not
+supported`), while a two-part name is ambiguous rather than invalid - it resolves
+in the `default` schema instead of erroring. Widening the fix to schema-enabled
+projects needs a different statement shape and is tracked separately.
 
 The driver-side fix is to stop doubling the name and write
 `` `<project>`.`<table>` `` as separate components - but only for a connection
