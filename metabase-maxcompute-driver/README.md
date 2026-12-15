@@ -128,6 +128,7 @@ schema-enabled projects reachable from the test identity:
 | Metabase | schema-enabled project | result |
 | --- | --- | --- |
 | 0.63.22 | 5 synced tables | **5 of 5 succeed**; repository E2E gate reports `full_schema_sync: pass`, `mbql_query: pass` |
+| 0.63.22 | 18 synced tables, no schema model | 16 of 18 succeed with the published JAR; same gate, `mbql_query: pass` |
 | 0.64.4 | 5 synced tables | **0 of 5** |
 | 0.64.4 | 7 synced tables, a second project | **0 of 7** |
 | 0.65.2 | 5 synced tables | **0 of 5** |
@@ -143,13 +144,22 @@ ODPS-0130071:[2,42] Semantic analysis exception - column
   `<schema>`.`<table>`.`<column>` cannot be resolved
 ```
 
+Reproducing the gate line needs one note: `scripts/run-real-e2e.sh` picks its
+candidate table by `estimated_row_count` and stops the whole cell at the first
+HTTP error, so on a project that contains a broken view it reports no verdict
+even when most tables answer. The `pass` readings above come from the same script
+with the candidate pinned to a table that has rows (`MAXCOMPUTE_E2E_TABLE`); the
+per-table counts quoted next come from a probe that queries every synced table
+independently.
+
 The de-duplication described below therefore fixes the two-tier case only. A
 schema-enabled connection keeps the behaviour it has today, unchanged: on such a
 project the same measurement found three-part separately quoted references
 refused at parse time (`ODPS-0130161 ... full qualified name ... is not
 supported`), while a two-part name is ambiguous rather than invalid - it resolves
 in the `default` schema instead of erroring. Widening the fix to schema-enabled
-projects needs a different statement shape and is tracked separately.
+projects needs a different statement shape - the unqualified-column form is what
+read correctly there - and is not attempted in this change.
 
 The driver-side fix is to stop doubling the name and write
 `` `<project>`.`<table>` `` as separate components - but only for a connection
