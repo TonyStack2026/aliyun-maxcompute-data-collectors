@@ -23,6 +23,15 @@ All notable changes to the MaxCompute Metabase Driver are recorded here.
   re-verification obligation actually caught something: the present-tense coverage
   claim goes stale without anyone editing the file, which is exactly what the
   pending window decision would narrow.
+  One more present-tense label went stale the same way and is corrected here rather
+  than left to rot: the 0.58 row carried `current-latest-patch-of-0.58-minor` from
+  the 12-01 pass, while the release list (read 22:53 +08:00, full `--paginate`
+  enumeration of 878 releases plus a direct read of each tag) shows `v0.58.44`
+  (2026-12-04), `v0.58.45` (2026-12-08) and `v0.58.46` (2026-12-15) after it. The
+  row is **not** re-pulled - 0.58 is outside the window proposed for 0.1.1 and the
+  rule above says such rows keep their `tested_at`. Only the label changed, to
+  `latest-patch-of-0.58-minor-as-of-2026-12-01`, so the file stops asserting a
+  currency it no longer has.
 
 - Fourth pass of the range-sweep coverage check, and the refresh rule for those rows
   changed. 0.58 had moved again, to 0.58.43 (published 2026-11-29T21:21:52Z): the
