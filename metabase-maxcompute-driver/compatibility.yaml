@@ -65,6 +65,23 @@ releases:
             shipped 0.63.20 on 10-19 and 0.63.21/0.63.22 on 10-27). Re-run on the
             same published artifact bytes. The ARRAY cell was not re-run here;
             0.63.18 in the same minor holds it.
+        - version: 0.63.23
+          tested_at: "2026-12-15"
+          in_supported_window: true
+          plugin_load: pass
+          database_connection: pass
+          native_select_1: pass
+          array_column_native_query: not_run
+          image_digest: sha256:78d463faabedb9634d1734b76c19cb3e099d1eb21c0b8966a8342cfe9af22df2
+          note: >-
+            Latest stable patch of the current window as of 2026-12-15 (0.63.23
+            shipped 2026-12-15T03:17:59Z, which supersedes the 0.63.22 row above as
+            that minor's newest patch). Run on the published artifact bytes - sha256
+            b3beee5a..., verified with sha256sum before the run - inside
+            metabase/metabase:v0.63.23 by digest: driver registered in a running
+            instance, database created (HTTP 200), native SELECT 1 = [1], database
+            deleted. The ARRAY cell is not_run here, same reason as the 0.63.22 row:
+            0.63.18 in this minor holds that reading.
         - version: 0.63.18
           tested_at: "2026-09-24"
           in_supported_window: true
@@ -293,6 +310,13 @@ releases:
             image_digest: sha256:c8677c9cab17a39b7167f04e0bec57c0cfa5d55906d8ba0a0408f55c417a4e4a
             tested_at: "2026-11-01"
             result: pass
+            superseded_by: 0.63.23
+          - version: 0.63.23
+            release_image: metabase/metabase:v0.63.23
+            image_digest: sha256:78d463faabedb9634d1734b76c19cb3e099d1eb21c0b8966a8342cfe9af22df2
+            tested_at: "2026-12-15"
+            result: pass
+            role: current-latest-patch-of-window-minor
           - version: 0.58.40
             release_image: metabase/metabase:v0.58.40
             image_digest: sha256:adc6b30f44044d62c6c54ff864e6ab1965d53a2110a1e857b0b4ab95d3a1c1b9
@@ -373,6 +397,28 @@ releases:
           decision still pending on that range. This is a statement about what the
           matrix promises, not a claim that no newer patch exists - 0.58.43 is the
           counter-example, recorded precisely because it was measured.
+          Fifth pass, read 2026-12-15 22:13 +08:00 from two sources that do not
+          depend on my own filtering (300-release enumeration window
+          2024-11-11T17:13:51Z to 2026-12-15T03:18:59Z, plus the repo's summary
+          field `releases/latest` = v0.65.10, published 2026-12-15T03:17:34Z): the
+          in-window minor moved for the first time - `0.63.23` shipped
+          2026-12-15T03:17:59Z - so `0.63.22` is no longer that minor's latest
+          patch, and the 12-01 sentence above ("unchanged, including the in-window
+          0.63.22") is now one patch behind. It is left in place rather than
+          rewritten, because it was true at its read time. Re-run on the same
+          published bytes `b3beee5a...` (verified before the run): plugin load pass
+          22:26:58 to 22:27:17 +08:00, image digest
+          `78d463faabedb9634d1734b76c19cb3e099d1eb21c0b8966a8342cfe9af22df2`, real
+          data path (database creation, native `SELECT 1`) pass 22:29:11 to
+          22:34:09 +08:00. Full schema sync and the per-table MBQL counts were not
+          re-run this round, so those readings stay on the `0.63.22` rows with their
+          own dates and are not moved onto `0.63.23`. Out of window, 0.64 is
+          `0.64.12`, 0.65 `0.65.10` and 0.58 `0.58.46`; those belong to their own
+          line, no boundary and no `max_exclusive` change. What this pass settles
+          about the rule: keeping the in-window row re-measured is not decoration -
+          the coverage sentence goes stale on its own, and the pending decision on
+          the window is what determines whether this carrier owes a pull like this
+          every couple of days.
         note: >-
           Plugin load only, on the published bytes. Per the supported-window
           policy these out-of-window minors are observations, not commitments.

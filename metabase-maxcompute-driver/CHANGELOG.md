@@ -4,6 +4,26 @@ All notable changes to the MaxCompute Metabase Driver are recorded here.
 
 ## [Unreleased]
 
+- Fifth pass of the range-sweep coverage check, and the in-window minor moved for
+  the first time: Metabase `0.63.23` shipped 2026-12-15T03:17:59Z, so `0.63.22` is
+  no longer the newest patch of the window's current minor. Read 22:13 +08:00 two
+  ways (300-release enumeration window 2024-11-11T17:13:51Z..2026-12-15T03:18:59Z,
+  plus the repo's own `releases/latest` = `v0.65.10`, 2026-12-15T03:17:34Z), so the
+  conclusion does not rest on my filtering alone. Re-run on the same published
+  artifact bytes (`b3beee5a...`, verified with `sha256sum` before the run): plugin
+  load pass 22:26:58 -> 22:27:17 +08:00 on image digest `78d463fa...`, and the real
+  data path (driver registered, database created HTTP 200, native `SELECT 1` =
+  `[1]`, database deleted) pass 22:29:11 -> 22:34:09 +08:00. What is *not* claimed
+  for 0.63.23: full schema sync and the per-table MBQL counts - those were measured
+  on 0.63.22 and this round's harness does not attempt them, so those cells keep
+  their own dates. Out of window 0.64 is `0.64.12`, 0.65 `0.65.10`, 0.58 `0.58.46`;
+  no boundary and no `max_exclusive` change. The 12-01 entry's "unchanged,
+  including the in-window 0.63.22" was true at its read time and is one patch
+  behind now; it is left as written. This is also the first time the in-window
+  re-verification obligation actually caught something: the present-tense coverage
+  claim goes stale without anyone editing the file, which is exactly what the
+  pending window decision would narrow.
+
 - Fourth pass of the range-sweep coverage check, and the refresh rule for those rows
   changed. 0.58 had moved again, to 0.58.43 (published 2026-11-29T21:21:52Z): the
   cell was re-run on the same published bytes - rc=0, image digest `cdf4e9ac...`,
